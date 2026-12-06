@@ -1,0 +1,10 @@
+name: local_gemini_enterprise
+title: Local gemini enterprise
+description: 'Use Google''s Gemini Enterprise (Plus trial) and Agent Platform: Gemini inference, enterprise search, agent registry/runtime. Service-account auth; API-key fallback for the Gemini API.'
+include_in_prompt: true
+availability:
+  confidential_vm: true
+  needs_speech: false
+skill_improvement:
+  managed: true
+  needs_review: true

@@ -1,0 +1,231 @@
+#!/usr/bin/env python3
+"""ge — Gemini Enterprise / Agent Platform connector CLI.
+
+Auth tiers:
+  1. Service account JSON at ~/workspace/keys/gemini-enterprise-sa.json
+     (or $GOOGLE_APPLICATION_CREDENTIALS) -> full surface.
+  2. API key at ~/workspace/keys/GEMINI_KEY -> Gemini API only.
+"""
+import datetime
+import json
+import os
+import sys
+import time
+
+VENV_PY = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+                        ".venv", "bin", "python")
+if os.path.exists(VENV_PY) and sys.executable != VENV_PY:
+    os.execv(VENV_PY, [VENV_PY] + sys.argv)
+
+import requests  # noqa: E402
+
+HOME = os.path.expanduser("~")
+SA_PATHS = [os.path.join(HOME, "workspace", "keys", "gemini-enterprise-sa.json")]
+if os.environ.get("GOOGLE_APPLICATION_CREDENTIALS"):
+    SA_PATHS.insert(0, os.environ["GOOGLE_APPLICATION_CREDENTIALS"])
+KEY_PATH = os.path.join(HOME, "workspace", "keys", "GEMINI_KEY")
+GEN_URL = "https://generativelanguage.googleapis.com/v1beta"
+
+LOG_PATH = os.path.join(HOME, "workspace", "gemini-usage", "calls.jsonl")
+
+
+def _log_call(model, model_returned, status, latency_ms, http=None,
+              prompt_chars=None, usage=None, error=None):
+    """Append one receipt line (mirrors the NVIDIA calls.jsonl schema).
+    Never logs keys or prompt text — counts only."""
+    try:
+        now = datetime.datetime.now(datetime.timezone.utc)
+        rec = {
+            "call_id": f"gm-{now.strftime('%Y%m%dT%H%M%S')}-{now.microsecond:06d}",
+            "model": model,
+            "model_returned": model_returned,
+            "status": status,
+            "http": http,
+            "prompt_chars": prompt_chars,
+            "max_tokens_requested": None,
+            "prompt_tokens": (usage or {}).get("prompt_tokens"),
+            "completion_tokens": (usage or {}).get("completion_tokens"),
+            "total_tokens": (usage or {}).get("total_tokens"),
+            "latency_ms": latency_ms,
+            "ts": now.strftime("%Y-%m-%dT%H:%M:%SZ"),
+            "tool": os.path.basename(__file__),
+        }
+        if error:
+            rec["error"] = error
+        os.makedirs(os.path.dirname(LOG_PATH), exist_ok=True)
+        with open(LOG_PATH, "a") as f:
+            f.write(json.dumps(rec) + "\n")
+    except Exception:
+        pass  # a logging failure must never break the call path
+
+
+def load_sa():
+    for p in SA_PATHS:
+        if os.path.isfile(p):
+            with open(p) as f:
+                return json.load(f), p
+    return None, None
+
+
+def sa_token():
+    """Mint an OAuth2 access token from the service-account key. No raw key leaves."""
+    from google.oauth2 import service_account
+    info, path = load_sa()
+    if not info:
+        return None, None
+    creds = service_account.Credentials.from_service_account_info(
+        info, scopes=["https://www.googleapis.com/auth/cloud-platform"])
+    creds.refresh(requests.Request())
+    return creds.token, info.get("client_email")
+
+
+def api_key():
+    if os.path.isfile(KEY_PATH):
+        with open(KEY_PATH) as f:
+            return f.read().strip()
+    return None
+
+
+def cmd_auth_probe(_args):
+    out = {"service_account": None, "api_key": bool(api_key())}
+    info, path = load_sa()
+    if info:
+        try:
+            token, email = sa_token()
+            out["service_account"] = {"present": True, "email": email,
+                                      "token_minted": bool(token), "path": path}
+        except Exception as e:  # noqa: BLE001
+            out["service_account"] = {"present": True, "error": f"{type(e).__name__}: {e}"}
+    else:
+        out["service_account"] = {"present": False}
+    if out["api_key"]:
+        try:
+            r = requests.get(f"{GEN_URL}/models", params={"key": api_key()},
+                             timeout=20)
+            out["api_key_models_list"] = r.status_code
+        except Exception as e:  # noqa: BLE001
+            out["api_key_models_list"] = f"error: {e}"
+    print(json.dumps(out, indent=2))
+
+
+def _gen_headers_and_params():
+    token, _ = sa_token()
+    if token:
+        return {"Authorization": f"Bearer {token}"}, {}
+    key = api_key()
+    if key:
+        return {}, {"key": key}
+    print("No credentials: place the service-account JSON at "
+          "~/workspace/keys/gemini-enterprise-sa.json", file=sys.stderr)
+    sys.exit(2)
+
+
+def cmd_models(_args):
+    headers, params = _gen_headers_and_params()
+    r = requests.get(f"{GEN_URL}/models", headers=headers, params=params, timeout=30)
+    try:
+        data = r.json()
+    except Exception:  # noqa: BLE001
+        print(r.text[:500]); sys.exit(1)
+    if "error" in data:
+        print(json.dumps(data["error"], indent=2)[:800]); sys.exit(1)
+    for m in data.get("models", []):
+        print(m["name"])
+
+
+def cmd_chat(args):
+    if not args:
+        print("usage: ge chat \"prompt\" [--model MODEL]", file=sys.stderr); sys.exit(2)
+    model, prompt = "gemini-3-flash-preview", None
+    rest = []
+    for i, a in enumerate(args):
+        if a == "--model" and i + 1 < len(args):
+            model = args[i + 1]
+        elif args[i - 1] != "--model":
+            rest.append(a)
+    prompt = " ".join(rest)
+    headers, params = _gen_headers_and_params()
+    headers["Content-Type"] = "application/json"
+    t0 = time.time()
+    try:
+        r = requests.post(f"{GEN_URL}/models/{model}:generateContent",
+                          headers=headers, params=params, timeout=60,
+                          json={"contents": [{"parts": [{"text": prompt}]}]})
+    except Exception as e:  # noqa: BLE001
+        _log_call(model, None, "error", int((time.time() - t0) * 1000),
+                  prompt_chars=len(prompt), error=type(e).__name__)
+        raise
+    latency_ms = int((time.time() - t0) * 1000)
+    try:
+        data = r.json()
+    except Exception:  # noqa: BLE001
+        _log_call(model, None, "error", latency_ms, http=r.status_code,
+                  prompt_chars=len(prompt), error="non-JSON response")
+        print(r.text[:500]); sys.exit(1)
+    if "error" in data:
+        err = data["error"]
+        _log_call(model, data.get("modelVersion"), "error", latency_ms,
+                  http=r.status_code, prompt_chars=len(prompt),
+                  error=str(err.get("status") or err.get("message") or "API error")[:120])
+        print(json.dumps(err, indent=2)[:800]); sys.exit(1)
+    um = data.get("usageMetadata") or {}
+    _log_call(model, data.get("modelVersion"), "ok", latency_ms,
+              http=r.status_code, prompt_chars=len(prompt),
+              usage={"prompt_tokens": um.get("promptTokenCount"),
+                     "completion_tokens": um.get("candidatesTokenCount"),
+                     "total_tokens": um.get("totalTokenCount")})
+    try:
+        print(data["candidates"][0]["content"]["parts"][0]["text"])
+    except (KeyError, IndexError):
+        print(json.dumps(data)[:800]); sys.exit(1)
+
+
+def cmd_search(args):
+    """Discovery Engine search. Needs --project P --location L --datastore DS."""
+    info, _ = load_sa()
+    if not info:
+        print("search needs the service account (API key can't reach Discovery Engine).",
+              file=sys.stderr); sys.exit(2)
+    kw = dict(zip(args[::2], args[1::2]))
+    project, location, ds = kw.get("--project"), kw.get("--location", "global"), kw.get("--datastore")
+    if not (project and ds):
+        print("usage: ge search \"query\" --project P [--location L] --datastore DS",
+              file=sys.stderr); sys.exit(2)
+    token, _ = sa_token()
+    url = (f"https://discoveryengine.googleapis.com/v1alpha/projects/{project}/"
+           f"locations/{location}/collections/default_collection/dataStores/{ds}"
+           f"/servingConfigs/default_search:search")
+    r = requests.post(url, headers={"Authorization": f"Bearer {token}"}, timeout=30,
+                      json={"query": " ".join(kw.get("_q", "").split()) or args[0],
+                            "pageSize": 10})
+    print(json.dumps(r.json(), indent=2)[:4000])
+
+
+def cmd_agents(args):
+    """Agent Registry. ge agents list --project P --location L"""
+    info, _ = load_sa()
+    if not info:
+        print("agents needs the service account.", file=sys.stderr); sys.exit(2)
+    kw = dict(zip(args[1::2], args[2::2])) if len(args) > 1 else {}
+    project, location = kw.get("--project"), kw.get("--location", "us-central1")
+    if not project or args[0] != "list":
+        print("usage: ge agents list --project P [--location L]", file=sys.stderr); sys.exit(2)
+    token, _ = sa_token()
+    url = (f"https://agentregistry.googleapis.com/v1alpha/projects/{project}/"
+           f"locations/{location}/agents")
+    r = requests.get(url, headers={"Authorization": f"Bearer {token}"}, timeout=30)
+    print(json.dumps(r.json(), indent=2)[:4000])
+
+
+def main():
+    if len(sys.argv) < 2:
+        print("usage: ge <auth-probe|models|chat|search|agents> ...", file=sys.stderr)
+        sys.exit(2)
+    cmd, rest = sys.argv[1], sys.argv[2:]
+    {"auth-probe": cmd_auth_probe, "models": cmd_models, "chat": cmd_chat,
+     "search": cmd_search, "agents": cmd_agents}.get(cmd, lambda a: (
+        print(f"unknown command: {cmd}", file=sys.stderr), sys.exit(2)))(rest)
+
+
+if __name__ == "__main__":
+    main()

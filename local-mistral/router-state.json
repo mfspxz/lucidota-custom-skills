@@ -1,0 +1,50 @@
+{
+ "models": {
+  "codestral-latest": {
+   "failovers_in": 0,
+   "http429": 0,
+   "last_status": null,
+   "parked_until": 0.0,
+   "requests": 0,
+   "served": 0,
+   "tokens_total": 0
+  },
+  "ministral-14b-latest": {
+   "failovers_in": 1,
+   "http429": 0,
+   "last_status": 200,
+   "parked_until": 0.0,
+   "requests": 1,
+   "served": 1,
+   "tokens_total": 3730
+  },
+  "ministral-3b-latest": {
+   "failovers_in": 0,
+   "http429": 1,
+   "last_status": 200,
+   "parked_until": 1795602900.9999883,
+   "requests": 6,
+   "served": 5,
+   "tokens_total": 7016
+  },
+  "ministral-8b-latest": {
+   "failovers_in": 0,
+   "http429": 0,
+   "last_status": 0,
+   "parked_until": 0.0,
+   "requests": 1,
+   "served": 0,
+   "tokens_total": 0
+  }
+ },
+ "persist_last_write_error": null,
+ "persist_write_errors": 0,
+ "totals": {
+  "failovers": 1,
+  "http429": 1,
+  "requests": 8,
+  "served": 6
+ },
+ "updated_at": 1795603087.3434541,
+ "version": 1
+}

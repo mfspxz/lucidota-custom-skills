@@ -1,0 +1,19 @@
+{
+  "skill": "composed-organism",
+  "generated_by": "mf gen-skill",
+  "generator_date": "2026-12-01",
+  "valid": "2026-12-01..2027-12-01",
+  "manual_version": "1.0.0",
+  "sources": {
+    "dispatcher_rs_sha256": "4314486abf235f46a4e70b24815d600fb48d3157b7f2c09dd93aef1ad6dbb7e7",
+    "guardwire_graph_lib_rs_sha256": "c1c0d208b45c2b3b03af542538eabe8ff39bd4811aed18888d1de09ec662ee35",
+    "baseline_receipt_sha256": "63c6cfd383ae50e7294d2286ed109e47906902ab75835e6b7ad492fd4448888c"
+  },
+  "operations": [
+    { "id": "admit", "mode": "stage", "seam": null, "title": "Admit a run request (first stage of every `run`)", "flags": ["--config", "--request", "--ledger", "--effects", "--evidence-dir", "--out-dir", "--origin", "--principal", "--packet-out", "--packet-in", "--kind", "--work-id", "--leases", "--reason", "--stubborn"], "evidence": ["test `authority_shaped_run_requests_are_schema_errors` (guardwire-graph, src/lib.rs)", "dogfood: 7 of 7 run reports carry an admission_record_hash — admission ran, as a stage of the production path, in every evidenced run"] },
+    { "id": "run:injection", "mode": "run", "seam": "injection", "title": "Guarded injection into a graphapp engine", "flags": ["--config", "--request", "--ledger", "--effects", "--evidence-dir", "--out-dir", "--origin", "--principal", "--packet-out", "--packet-in", "--kind", "--work-id", "--leases", "--reason", "--stubborn"], "evidence": ["dogfood run 01-inject-legit — verdict COMPLETED (sun-eater/integration/dogfood/runs/01-inject-legit/report.json)", "dogfood run 03-inject-replay — verdict ALREADY_PERFORMED (sun-eater/integration/dogfood/runs/03-inject-replay/report.json)", "dogfood run 05-inject-untrusted — verdict DENIED (sun-eater/integration/dogfood/runs/05-inject-untrusted/report.json)"] },
+    { "id": "run:merge", "mode": "run", "seam": "merge", "title": "Governor proposal materialization", "flags": ["--config", "--request", "--ledger", "--effects", "--evidence-dir", "--out-dir", "--origin", "--principal", "--packet-out", "--packet-in", "--kind", "--work-id", "--leases", "--reason", "--stubborn"], "evidence": ["dogfood run 02-merge-legit — verdict COMPLETED (sun-eater/integration/dogfood/runs/02-merge-legit/report.json)", "dogfood run 04-merge-self-attested — verdict DENIED (sun-eater/integration/dogfood/runs/04-merge-self-attested/report.json)"] },
+    { "id": "run:packet-present", "mode": "run", "seam": "merge", "title": "Export and present a materialization packet across processes", "flags": ["--config", "--request", "--ledger", "--effects", "--evidence-dir", "--out-dir", "--origin", "--principal", "--packet-out", "--packet-in", "--kind", "--work-id", "--leases", "--reason", "--stubborn"], "evidence": ["dogfood run 06a-merge-policy-n — verdict COMPLETED (sun-eater/integration/dogfood/runs/06a-merge-policy-n/report.json)", "dogfood run 06b-merge-rotated — verdict DENIED (sun-eater/integration/dogfood/runs/06b-merge-rotated/report.json)", "dogfood run 06b-merge-rotated report: packet_clause_set differs from the rotated host's clause_set_digest — refusal is the pinning working"] },
+    { "id": "verify", "mode": "verify", "seam": null, "title": "Independently verify a run (separate process, no shared state)", "flags": ["--ledger", "--journal", "--run-id", "--posture"], "evidence": ["dogfood independent verify, run 01-inject-legit: proof-ledger verify: PASS (32 records, chain intact)", "dogfood independent verify, run 02-merge-legit: proof-ledger verify: PASS (32 records, chain intact)", "dogfood independent verify, run 06a-merge-policy-n: proof-ledger verify: PASS (32 records, chain intact)", "harness baseline-receipt.json overall = PASS (kernel_wire 69, host_boundary 13, guardwire_graph 66, graphapp 53/57, lucidota_core 42)"] }
+  ]
+}

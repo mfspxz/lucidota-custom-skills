@@ -1,0 +1,10 @@
+name: find_ai_tells
+title: Find AI tells
+description: 'De-slop prose: lexical, rhetorical, structural, and tonal AI tells with a ready-to-run grep, the deletion test, and a deterministic sentence-complexity scanner. Use for the prose review pass before export.'
+include_in_prompt: true
+availability:
+  confidential_vm: true
+  needs_speech: false
+skill_improvement:
+  managed: true
+  needs_review: true

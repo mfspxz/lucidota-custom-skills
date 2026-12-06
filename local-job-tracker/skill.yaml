@@ -1,0 +1,5 @@
+name: "local-job-tracker"
+title: "Job Application Tracker"
+description: "Find roles, draft truthful covers, apply, and track every target as submitted versus blocked with receipts against the hundred-application goal."
+category: "Work and knowledge"
+include_in_prompt: true

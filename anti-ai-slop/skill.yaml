@@ -1,0 +1,10 @@
+name: anti_ai_slop
+title: Anti-AI-slop
+description: 'Refuse AI slop in design and copy: hierarchy, specificity, restraint, opinion. Pre-build checklist, banned phrases with replacements, and a 30-point slop-scoring rubric. Use before and after drafting any deliverable.'
+include_in_prompt: true
+availability:
+  confidential_vm: true
+  needs_speech: false
+skill_improvement:
+  managed: true
+  needs_review: true

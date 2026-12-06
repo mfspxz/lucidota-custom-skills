@@ -1,0 +1,5 @@
+name: "local-drive-search"
+title: "Drive Inventory Search"
+description: "Search the full Drive inventory by name field with transposition-tolerant matching, and state coverage before concluding absence."
+category: "Work and knowledge"
+include_in_prompt: true

@@ -1,0 +1,5 @@
+name: "rea-way"
+title: "The REA Way — Estate Pipeline Binding of Upstream REA"
+description: "Bind estate development work to upstream REA's (morluto/rea) evidence discipline: observations/inferences/unknowns distinguished, Evidence cited, finding ledger kept; estate register, ledger, sandbox and PRAXIS bindings as labelled adapters. RE work itself follows upstream's reverse-engineer-anything skill verbatim."
+category: "Work and knowledge"
+include_in_prompt: true

@@ -1,0 +1,294 @@
+# Data Sources
+
+Where to look for open geospatial data, and how to verify what you find. Discovery comes before download; STAC is the modern catalog protocol for raster, and Overture's STAC + GeoParquet pattern increasingly applies to vector basemaps too.
+
+This file lists entry points and methods, not dataset internals. File formats, layer and field names, code lists, record counts, download packaging, server limits and licenses change without notice, so this guide deliberately does not record them. Read them from the provider's current pages, catalog metadata and service capabilities when you use a source, record what you saw and when, and look for further datasets in the same catalogs.
+
+## Discovery hierarchy — try in this order
+
+1. **Existing STAC catalogs** — for any raster, satellite, or EO data
+2. **A Portolan catalog**, when the user names one or points at a catalog root — a static STAC catalog whose datasets are already cloud-native and self-documenting
+3. **Overture Maps** — for global building, place, transportation, address basemap
+4. **OpenStreetMap (via Overpass or extracts)** — for detailed local features Overture doesn't cover
+5. **National / regional portals and SDI catalogs** — for authoritative or jurisdiction-specific data
+6. **Specialist datasets** — building footprints, elevation, point clouds, weather/climate, population, land cover
+
+Only fall back to ad-hoc downloads when the above don't cover the need.
+
+## Verify a source before relying on it
+
+For each candidate, read these at the time of use, in roughly this order:
+
+1. **The catalog record** — an SDI/INSPIRE metadata record (CSW, GeoNetwork), a STAC collection, a Portolan `collection.json`, or a portal dataset page. It names the owner, update cycle, coverage, access points and license.
+2. **The access point itself** — the download page for current packaging and formats; for services, `GetCapabilities`, `DescribeFeatureType`, or an OGC API landing page with `/collections` and `/queryables`. Take layer names, fields and CRSs from here, never from memory or an old example.
+3. **The provider's license or attribution page** — licenses differ per dataset, per theme and sometimes per region. Link the exact page you read.
+4. **The data** — after retrieval, inspect the actual schema, code lists, extent and feature count before filtering or joining.
+
+Rules that follow from this:
+
+* Type codes and registry-link fields are not filters for "real" features. A subtype code is not a universal “real building” predicate, and a registry linkage is not proof that a feature exists. Read the current code list and field definitions, apply the population the user asked for, and disclose any exclusion.
+* Do not claim lineage between datasets, for example that one is derived from another, unless a source you read documents it.
+* If current metadata cannot be retrieved, say so; do not present remembered details as verified.
+
+## STAC — SpatioTemporal Asset Catalog
+
+The default protocol for raster discovery. Every major satellite imagery provider now exposes a STAC API. [STAC Index](https://stacindex.org/) lists public catalogs beyond these.
+
+### Primary STAC endpoints
+
+| Catalog | URL | Coverage |
+|---|---|---|
+| Microsoft Planetary Computer | `https://planetarycomputer.microsoft.com/api/stac/v1` | Sentinel, Landsat, MODIS, NAIP, climate, DEMs — broadest |
+| Element 84 Earth Search | `https://earth-search.aws.element84.com/v1` | Sentinel-2 on AWS |
+| Copernicus Data Space | `https://catalogue.dataspace.copernicus.eu/stac` | Official Sentinel access |
+| USGS LandsatLook | `https://landsatlook.usgs.gov/stac-server` | Landsat archive |
+| Overture Maps | `https://labs.overturemaps.org/stac/catalog.json` | Vector basemap themes |
+
+Read a collection's current bands, assets and item properties from the catalog rather than assuming them.
+
+### Search pattern (Python)
+
+```python
+from pystac_client import Client
+import planetary_computer  # for MS PC, signs asset URLs
+
+client = Client.open(
+    "https://planetarycomputer.microsoft.com/api/stac/v1",
+    modifier=planetary_computer.sign_inplace,
+)
+items = client.search(
+    collections=["sentinel-2-l2a"],
+    bbox=[24.5, 59.3, 25.0, 59.5],   # Tallinn area
+    datetime="2025-06-01/2025-08-31",
+    query={"eo:cloud_cover": {"lt": 20}},
+).item_collection()
+```
+
+### Lazy load to xarray (preferred over manual download)
+
+```python
+import odc.stac
+ds = odc.stac.load(
+    items,
+    bands=["red", "green", "blue", "nir"],
+    chunks={"x": 1024, "y": 1024},  # dask-backed
+    resolution=10,
+    crs="EPSG:3301",  # reproject during load
+)
+# Now ds is lazy — only computes when .compute() or .to_zarr() is called
+```
+
+`stackstac` is an alternative; `odc-stac` is generally more featureful.
+
+### Cost-aware planning
+
+Estimate the volume before pulling: use `estimate_data_size` (available via STAC MCP), or compute it from the item metadata (bands, resolution, bbox, item count).
+
+## Portolan catalogs
+
+[Portolan](https://portolan-sdi.org/) publishes geospatial data as a **static STAC catalog on object storage** instead of a WMS/WFS/Feature server: vector as GeoParquet paired with PMTiles, raster as COG, tabular as plain Parquet with no geometry column. There is no API to call. You read the JSON, then query the files in place over HTTP range requests — the access pattern this toolkit already defaults to.
+
+**Recognize one by:** a `catalog.json` root served from a bucket, an `AGENTS.md` and `README.md` beside every catalog and collection, and `stac_extensions` carrying a `https://schemas.portolan-sdi.org/portolan/<version>/schema.json` URI. That URI is the only signal of the spec version.
+
+```
+catalog-root/
+├── catalog.json                 # root STAC Catalog; children via rel: child
+├── AGENTS.md                    # linked rel: agents
+├── README.md                    # linked rel: describedby
+└── {collection_id}/
+    ├── collection.json          # extent, providers, license, assets, links
+    ├── AGENTS.md, README.md
+    ├── {data}.parquet           # asset with role: data
+    ├── {data}.pmtiles           # rel: pmtiles link / role: visual
+    └── styles/default.json      # asset with role: style + default
+```
+
+### Working rules
+
+* **Read the collection's `AGENTS.md` before writing a query.** This is the point of the format: it names the join keys, the CRS, the useful aggregations, and the data-quality traps. Skipping it and inferring the schema from `DESCRIBE` is how you get a plausible wrong answer.
+* **Select assets by `roles`, never by asset key.** `data` is the primary Parquet/COG, `visual` the PMTiles, `style` a MapLibre style, `collection-mirror` an `items.parquet` you should query instead of fetching every item JSON.
+* **A collection with no `data` asset is not empty — it is partitioned.** Large collections put the files behind a `partition:glob` and/or one item per partition, and the `data` role then sits on the *item*, not the collection. Read the glob or the items; do not conclude the collection has nothing to query. Where the collection publishes an `items.parquet` (`collection-mirror`), query that to find partitions instead of fetching hundreds of item JSONs.
+* **Use the `https` href.** An `s3://`/`gs://` URL may appear under `alternate`; do not hand-rewrite one form into the other.
+* Query it with the standard DuckDB pattern (`INSTALL spatial; INSTALL httpfs;`) from `spatial-sql.md` — nothing Portolan-specific is required.
+
+### Dedicated skills
+
+`portolan-sdi/portolan-skills` publishes [Agent Skills](https://github.com/anthropics/agent-skills) for this, and they are more detailed than this section: **`reading-portolan`** for consuming a catalog (metadata, assets by role, DuckDB queries, cross-dataset joins, partitioned collections, PMTiles maps), plus publisher-side skills (`portolan-bootstrap`, `portolan-cli`, `portolan-migrate`, `git-backed-catalog`). Prefer them when they are installed; how to install them is agent-specific. `portolan-sdi/portolan-spec` is ground truth when a catalog and any skill disagree, and rule ids such as `PORTO-CORE-027` point into its `requirements.yaml`.
+
+### Pinning a Portolan source
+
+A Portolan collection carries most of what `project-spec.md` requires, so map it across rather than inventing provenance:
+
+| Manifest field | Take from |
+|---|---|
+| `version.identifier` / `published_at` | collection `updated`, plus the `schemas.portolan-sdi.org` version URI |
+| `license` | the SPDX `license` field, or the `rel: license` link when it is `other` |
+| provider / authority | `providers` — at least one `producer` and exactly one `host`, host last |
+| upstream original | `rel: via` (and `rel: canonical`) on a mirror |
+
+Two traps specific to this mapping:
+
+* **A catalog whose `producer` and `host` differ is a mirror, not the authority.** Its top-level `updated` is the last *sync* time, not the source's publication date. Pin and attribute the original through the `via` link; a mirror can silently lag.
+* **`file:checksum` is multihash-encoded, not a raw sha256 string.** Copying it straight into a `sha256:` pin field records a value that will never match the bytes. Decode it, or hash the retrieved file yourself — `local_snapshot` pins are verified against real content.
+
+## Overture Maps — modern open vector basemap
+
+Conflated open data from several sources, released regularly as GeoParquet via a STAC catalog. Entry points: [documentation](https://docs.overturemaps.org/), [release calendar](https://docs.overturemaps.org/release-calendar/), [attribution and licenses](https://docs.overturemaps.org/attribution/). Themes cover addresses, base layers, buildings, administrative divisions, places and transportation; take the current types and columns from the schema reference.
+
+Before writing a direct object-storage path, check the release calendar and use a release still present in the public buckets. Overture keeps only recent public releases. For long-lived pipelines, pin the release and mirror the raw inputs or build an internal archive. Take the current bucket path and partition layout from the documentation.
+
+Query in place rather than downloading (the `overturemaps` CLI also downloads a bbox):
+
+```sql
+INSTALL httpfs; LOAD httpfs;
+INSTALL spatial; LOAD spatial;
+
+-- OVERTURE_PATH: the current release path and type from the Overture docs.
+-- Pin the chosen release in your manifest; do not commit "latest".
+SELECT *
+FROM read_parquet('OVERTURE_PATH/*.parquet', filename = true, hive_partitioning = 1)
+WHERE bbox.xmax >= 24.5 AND bbox.xmin <= 25.0
+  AND bbox.ymax >= 59.3 AND bbox.ymin <= 59.5;
+```
+
+Use bbox **overlap** as the scan gate so features crossing the area edge are included. For named-area queries, resolve the real boundary first and add an exact spatial predicate such as `ST_Intersects`; a bbox alone is rectangular and will overshoot.
+
+License is per theme and can change between releases: read the attribution page for the release you pin rather than assuming one license for Overture. Preserve the per-feature source provenance Overture publishes.
+
+## OpenStreetMap
+
+Use when Overture doesn't have the feature class needed (footpaths, fine-grained POI tags, niche infrastructure), for very recent edits, or for tag-level richness Overture filters out.
+
+### Choosing the access method
+
+| Need | Tool |
+|---|---|
+| Small bbox, ad-hoc query | Overpass API |
+| Country / region extract | [Geofabrik](https://download.geofabrik.de/), BBBike, NextGIS |
+| Whole planet | planet.osm.pbf |
+| Iterative refinement, custom filters | `osmium` on a local extract |
+| Tag- and area-filtered GeoParquet from a local extract, Python only | `quackosm` |
+| Routable graph for one shot | `osmnx` |
+
+### Overpass via Python
+
+```python
+import overpy
+api = overpy.Overpass()
+result = api.query("""
+[out:json][timeout:60];
+area["ISO3166-1"="EE"]->.searchArea;
+node(area.searchArea)["amenity"="cafe"];
+out body;
+""")
+```
+
+> [!WARNING]
+> Public Overpass API instances are rate-limited. For large areas (e.g., country-wide), download an extract instead of slamming the public API.
+
+### Overpass response to geometries
+
+Overpass returns OSM elements, not geometries. For a small ad-hoc result, `osm2geojson` converts the JSON or XML response in memory to GeoJSON or Shapely shapes:
+
+```python
+import osm2geojson
+shapes = osm2geojson.json2shapes(response_json, filter_used_refs=False, raise_on_failure=True)
+tagged = [s for s in shapes if s["properties"].get("tags")]
+```
+
+* **Ask Overpass for the geometry** (`out geom`, or recurse down to member ways and nodes). When referenced elements are absent the converter returns a partial shape or nothing; only `raise_on_failure=True` turns that into an error.
+* **Keep `filter_used_refs=False` and filter on tags yourself.** The default drops elements that another element uses, which can include tagged nodes on ways and tagged ways inside relations.
+* **Tags stay nested** under `properties.tags`; flatten the ones you need before writing a table. A closed way becomes a polygon only when its tags mark an area, so check geometry types per feature class.
+* **Do not trust areas of multipolygon or boundary relations without a cross-check.** Rings are assembled from member roles and member order, not from topology: a hole listed between two outer members, an island inside a hole or members without roles come back wrong or missing, and an open ring is closed, all without an error even in strict mode. Simple relations convert correctly. When relation areas feed a result, write the response as OSM XML sorted nodes, ways, relations and read it with GDAL's OSM driver or another reader that assembles rings from topology, or compare relation areas against one.
+* It reads the whole response in memory and does not read PBF; extracts go through the next section.
+
+### Local extract + osmium (for anything serious)
+
+```bash
+# Pull a country extract from Geofabrik
+wget https://download.geofabrik.de/europe/estonia-latest.osm.pbf
+
+# Filter to POIs
+osmium tags-filter estonia-latest.osm.pbf \
+  n/amenity=cafe,restaurant,bar \
+  -o estonia-food.osm.pbf
+
+# Convert to GeoParquet via ogr2ogr
+ogr2ogr -f Parquet estonia-food.parquet estonia-food.osm.pbf points
+```
+
+### QuackOSM: PBF to GeoParquet without the osmium binary
+
+`quackosm` is a pip-installable, DuckDB-based converter. One call applies a tag filter and a geometry filter and writes a single GeoParquet table of nodes, ways and assembled multipolygon relations, keyed by `node/…`, `way/…`, `relation/…` ids. Use it when `osmium` or a Parquet-enabled GDAL cannot be installed, or when points, lines and areas are wanted in one table. Keep `osmium` for extracts that must stay OSM files (routing graphs, further filtering).
+
+```python
+import quackosm
+
+if __name__ == "__main__":  # it starts worker processes
+    path = quackosm.convert_pbf_to_parquet(
+        "estonia-extract.osm.pbf",          # a downloaded, recorded file
+        tags_filter={"amenity": "school"},
+        geometry_filter=study_area,         # shapely geometry, lon/lat
+        keep_all_tags=True,                 # otherwise only the filter keys survive
+        ignore_cache=True,
+    )
+```
+
+* **Pass a file you downloaded and recorded.** Given only a geometry or a place name it chooses and downloads a current extract by itself, so the source is not pinned.
+* **The result cache is keyed by input file name and filters, not content.** A refreshed `*-latest.osm.pbf` silently returns the old result. Ignore the cache, or give each download its own file name.
+* **A tag filter keeps only the filter keys as columns.** `name` and every other tag are dropped unless all tags are requested; tags then arrive as one map column unless exploded into columns.
+* **The geometry filter selects whole intersecting features; it does not clip.** Output is lon/lat, so reproject before metric work.
+* **It sizes itself to the whole machine.** Set its memory and CPU limits on a small or shared host, and measure before a country-sized run.
+
+### Load OSM directly to PostGIS
+
+```bash
+osm2pgsql -d gisdb --slim -G --hstore -C 4000 \
+  -S /usr/share/osm2pgsql/default.style \
+  estonia-latest.osm.pbf
+```
+
+`--slim` keeps update-able tables; `-G` produces multipolygons; `-C 4000` is RAM cache in MB.
+
+### Administrative boundaries in OSM
+
+`admin_level` meanings differ by country; a generic "city = level 8" query can return nothing. Read the country table on the [OSM wiki](https://wiki.openstreetmap.org/wiki/Tag:boundary%3Dadministrative) before filtering, then query the boundary by its relation ID once you have checked it. Administrative reforms change what a name covers, so check a polygon's area and vintage before treating it as "the city".
+
+## Specialist data sources
+
+Each entry says what the source is and where to start. Check the provider page for current coverage, formats, vintage and license.
+
+### Building footprints
+
+* **Microsoft Global ML Building Footprints** — global, machine-learned footprints: https://github.com/microsoft/GlobalMLBuildingFootprints
+* **Google Open Buildings** — footprints for parts of Africa, Asia and Latin America: https://sites.research.google/gr/open-buildings/
+* **Overture Buildings** — conflates these with OSM and is usually the simplest entry point.
+* **National topographic or cadastral databases** — often the authoritative source within one country (see the regional section).
+
+### Elevation
+
+* **Copernicus DEM** — global DEM; available via STAC (Planetary Computer, [Copernicus Data Space](https://dataspace.copernicus.eu/)).
+* **SRTM** — older global DEM.
+* **National LiDAR-derived DTMs** — many countries publish them; find them through the national SDI catalog.
+
+### Point clouds
+
+* **USGS 3DEP** — US LiDAR: https://www.usgs.gov/3d-elevation-program
+* **OpenTopography** — research repository, global: https://opentopography.org/
+* **National open LiDAR** — many EU countries, found through national SDI catalogs.
+* Cloud-native point clouds are published as COPC; check what a provider actually offers.
+
+### Weather and Climate
+
+* **Copernicus Climate Data Store** — reanalysis (ERA5) and seasonal forecasts: https://cds.climate.copernicus.eu/
+* **ECMWF Open Data** — forecast model output: https://www.ecmwf.int/en/forecasts/datasets/open-data
+* **Registry of Open Data on AWS** — NOAA models, radar and many other collections: https://registry.opendata.aws/
+
+### Administrative, population, land cover, and mobility
+
+* **Natural Earth** — small-scale countries, admin boundaries, populated places for overview maps: https://www.naturalearthdata.com/
+* **geoBoundaries** — research-grade administrative boundaries: https://www.geoboundaries.org/
+* **Overture divisions / OSM boundaries** — practical defaults for admin joins when official boundaries are not required.
+* **GHSL / WorldPop** — population grids for exposure and accessibility analysis: https://human-settlement.emergency.copernicus.eu/, https://www.worldpop.org/. Record vintage and resolution.
+* **ESA WorldCover / Copernicus Land Monitoring Service** — land cover: https://esa-worldcover.org/, https://land.copernicus.eu/. Record the class schema and year.
+* **GTFS feeds** — tra

@@ -1,0 +1,10 @@
+name: pdf
+title: PDF
+description: 'Build, extract from, and QA PDF documents: ReportLab creation, pypdf merge/split, pdfplumber extraction, rendering pages to images for visual QA. Use when building or checking a PDF.'
+include_in_prompt: true
+availability:
+  confidential_vm: true
+  needs_speech: false
+skill_improvement:
+  managed: true
+  needs_review: true

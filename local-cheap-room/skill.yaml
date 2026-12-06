@@ -1,0 +1,5 @@
+name: "local-cheap-room"
+title: "Cheap Room Hunt"
+description: "Find a dirt-cheap room with its own washroom and minimal staff control in the Vancouver area, scored against measured price floors and the SkyTrain quietness proxy."
+category: "Work and knowledge"
+include_in_prompt: true

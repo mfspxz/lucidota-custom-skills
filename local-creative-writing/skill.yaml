@@ -1,0 +1,24 @@
+name: local_creative_writing
+title: Local creative writing
+description: 'Write creative prose: fiction, scenes, poetry, voice pieces, narrative nonfiction. Use when the user asks for a story, poem, vivid description, or any imaginative writing.'
+include_in_prompt: true
+availability:
+  confidential_vm: true
+  needs_speech: false
+skill_improvement:
+  managed: true
+  status: retired
+  needs_review: false
+  evidence_handles:
+  - skill_inventory:local_creative_writing:637b726a193ca741bf1b5b8cadb0199759fb4b49f44a720842728616fc0c5f8b
+  - skill_inventory:local_writing:211627ebead7c2ede27714efb16a0a1661556f69225617d7c8ac0755a8691d59
+  - sirun_f606c5225b6843d494683be9ff16571e
+  - load_evidence:learned_skills=14
+  measurement:
+    proxy_metric_id: active_learned_skill_count
+    success_criterion: Active learned skill count falls from 14 to 11 after the three retirements install, local_creative_writing, local_persuasive_writing and local_technical_writing return no active discovery hits, and local_writing is discovered for creative, persuasive and technical writing requests with no writing-task regression in the window.
+    window_days: 14
+  rationale: 'The previous run published local_writing (run sirun_f606c5225b6843d494683be9ff16571e, reviewed 2026-11-22) as the merged replacement for the three writing skills, and its SKILL.md preserves each workflow verbatim as its own mode section, verified by reading all four files in this audit. Its declared success criterion required the three retired skills to leave discovery, but the current inventory still lists all three as active with needs_review true and include_in_prompt true, and the gate counts 14 active learned skills, above the 10-skill consolidation trigger. Completing the consolidation by retiring the three superseded components removes duplicate prompt entries and duplicate discovery hits without losing any method, because every workflow, output contract and operating rule from the three files appears in local_writing. No other learned skills are merged: the provider skills carry distinct CLIs, keys and auth paths, anti_ai_slop and find_ai_tells are distinct passes, and frontend_design, local_trufflepig and pdf are distinct methods, as the prior run''s rationale already established. The generic tool-failure list and the single failed daily-side-chat-export cron run (run 0a5e8398-caef-4b02-881c-4c359c5e5f7f, followed by a succeeded run 6d89ef6e-c65a-4c58-86e8-c3f90d736613) name no repeated skill-paired mechanism, so no other proposal is grounded.'
+  review_after: 2026-12-07T00:15:06.697063+00:00
+  reviewed_at: 2026-11-23T00:15:06.697063+00:00
+  run_id: sirun_6e37d9a957364cb5829419fbb99ce630

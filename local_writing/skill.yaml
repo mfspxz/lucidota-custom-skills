@@ -1,0 +1,21 @@
+name: local_writing
+title: Local writing
+description: 'Write creative, persuasive, and technical prose in Zack''s voice: stories and scenes, pitches and outreach that move one reader to one action, and docs and specs that transfer working understanding.'
+category: Writing
+include_in_prompt: true
+skill_improvement:
+  managed: true
+  status: active
+  evidence_handles:
+  - 637b726a
+  - e73cb93b
+  - ad2d9bda
+  measurement:
+    proxy_metric_id: active_learned_skill_count
+    success_criterion: Active learned skill count falls from 13 to 11 after install, the three retired skills return no discovery hits, and the merged skill is discovered for creative, persuasive, and technical writing requests with no writing-task regression in the window.
+    window_days: 14
+  needs_review: false
+  rationale: '13 active learned skills exceed the 10-skill consolidation trigger. The three writing skills are the cleanest merge: each is a short prose workflow (creative, persuasive, technical) in the same task family, each with include_in_prompt true, and each repeating a workflow plus output-contract plus operating-rules shape. The merged skill preserves every workflow verbatim as its own section under one discovery entry, so no method is lost and discovery still matches all three request types. The other learned skills were read and kept distinct: the four provider skills each carry a different CLI, key, and auth path, anti-ai-slop is a frontend UI checklist and scoring rubric while find-ai-tells is a prose grep catalog plus a sentence-complexity script, frontend-design is a full plan-review-build design process, local-trufflepig is code search, and pdf is document tooling. Merging any of those would bury a distinct method or auth surface.'
+  review_after: 2026-12-06T03:39:57.029180+00:00
+  reviewed_at: 2026-11-22T03:39:57.029180+00:00
+  run_id: sirun_f606c5225b6843d494683be9ff16571e

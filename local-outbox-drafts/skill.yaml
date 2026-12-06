@@ -1,0 +1,5 @@
+name: "local-outbox-drafts"
+title: "Messenger Outbox Drafts"
+description: "Draft all pending Messenger replies, build the validated queue pile, and fire the Tasker batch-send on the phone."
+category: "Work and knowledge"
+include_in_prompt: true

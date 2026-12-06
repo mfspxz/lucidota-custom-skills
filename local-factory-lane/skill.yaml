@@ -1,0 +1,5 @@
+name: "local-factory-lane"
+title: "Factory Lane Operations"
+description: "Launch organelle factory jobs at the width the box can compile, reset failed units through the receipt file, and verify assemblies by direct cargo test."
+category: "Work and knowledge"
+include_in_prompt: true

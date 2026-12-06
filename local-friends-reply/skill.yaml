@@ -1,0 +1,5 @@
+name: "local-friends-reply"
+title: "Friends Reply Workflow"
+description: "Chat as Zack with his five friends on Messenger for one week, validate every draft against the reply policy, and learn new facts into the friends graph."
+category: "Work and knowledge"
+include_in_prompt: true

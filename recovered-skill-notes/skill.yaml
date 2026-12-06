@@ -1,0 +1,30 @@
+name: recovered_skill_notes
+title: Recovered skill notes
+description: Local skill notes preserved from the previous layout and awaiting review.
+category: Learning and customization
+include_in_prompt: true
+skill_improvement:
+  managed: true
+  status: retired
+  needs_review: false
+  evidence_handles:
+  - skill_inventory:recovered_skill_notes:67adf91e7d153c68909ad2f7d166c1f6b24a86efdcfe476d9147f95c72298cf2
+  - workspace/custom-skills/recovered-skill-notes/SKILL.md
+  - workspace/custom-skills/recovered-skill-notes/references/recovered-321750761f2643c6.md
+  - workspace/custom-skills/recovered-skill-notes/references/recovered-46bc8bdee068d538.md
+  - workspace/custom-skills/recovered-skill-notes/references/recovered-6228f85ad237aeb0.md
+  - workspace/custom-skills/recovered-skill-notes/references/recovered-98454352e0bb29dd.md
+  - workspace/custom-skills/recovered-skill-notes/references/recovered-a02b0083b2c18c5b.md
+  - workspace/custom-skills/recovered-skill-notes/references/recovered-a800bf8345a8f5c6.md
+  - workspace/custom-skills/recovered-skill-notes/references/recovered-b2d15ae2e7964bdf.md
+  - workspace/custom-skills/recovered-skill-notes/references/recovered-c6655179edc94216.md
+  - workspace/custom-skills/recovered-skill-notes/references/recovered-d71adb5d09e1d0ae.md
+  - load_evidence:learned_skills=10
+  measurement:
+    proxy_metric_id: active_learned_skill_count
+    success_criterion: Within the window the active learned-skill count falls from 10 to 9, recovered_skill_notes no longer appears in active discovery or the every-prompt skill list, and no audit re-wakes for recovered notes, with the other nine learned skills unchanged.
+    window_days: 14
+  rationale: 'The run counts 10 active learned skills, triggering consolidation review. Reading recovered_skill_notes shows it holds no reusable method: its SKILL.md is only a placeholder telling a later reader to move useful methods elsewhere, and all 10 reference files state ''No skill/tool surface changed in this run'' with added_skills [] and improved_skill_surfaces []. There is therefore nothing to merge into another skill and no method lost by retiring it. Retiring also removes a skill with include_in_prompt true from every prompt and clears its needs_review wake reason, dropping the active learned count to 9. The other nine were reviewed and not merged because their SKILL.md files show distinct, non-overlapping surfaces: separate provider endpoints and limits for ai-router, Cohere, Mistral, OpenRouter and Gemini Enterprise, distinct creative, persuasive and technical writing contracts, and trufflepig as a separate code-search tool. The deterministic candidates for goals_bookkeeping recurring failures, handoff suppression and the Gmail-disconnected cron failures were rejected: they name prompt or policy changes or a user reconnect action, not a managed skill or connector mechanism, and the tool-failure list gives no repeated skill-paired error detail.'
+  review_after: 2026-11-09T19:21:04.465839+00:00
+  reviewed_at: 2026-10-26T19:21:04.465839+00:00
+  run_id: sirun_ea75167607ff41f3affb2e6b1bf55925

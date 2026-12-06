@@ -1,0 +1,5 @@
+name: "local-gig-sweep"
+title: "Cash-Now Gig Sweep"
+description: "Sweep Canadian gig listings for remote cash-now work, score them deterministically, and draft truthful applications."
+category: "Work and knowledge"
+include_in_prompt: true

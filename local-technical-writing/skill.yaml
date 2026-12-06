@@ -1,0 +1,24 @@
+name: local_technical_writing
+title: Local technical writing
+description: 'Write technical prose: docs, READMEs, specs, contracts, runbooks, ADRs. Use when explaining how a system works, how to operate it, or what it guarantees.'
+include_in_prompt: true
+availability:
+  confidential_vm: true
+  needs_speech: false
+skill_improvement:
+  managed: true
+  status: retired
+  needs_review: false
+  evidence_handles:
+  - skill_inventory:local_technical_writing:ad2d9bda63defb5d2564aa910be96be972431c9dd22cc68a10add922fbd57491
+  - skill_inventory:local_writing:211627ebead7c2ede27714efb16a0a1661556f69225617d7c8ac0755a8691d59
+  - sirun_f606c5225b6843d494683be9ff16571e
+  - load_evidence:learned_skills=14
+  measurement:
+    proxy_metric_id: active_learned_skill_count
+    success_criterion: Active learned skill count falls from 14 to 11 after the three retirements install, local_creative_writing, local_persuasive_writing and local_technical_writing return no active discovery hits, and local_writing is discovered for creative, persuasive and technical writing requests with no writing-task regression in the window.
+    window_days: 14
+  rationale: 'Same consolidation batch as local_creative_writing under the same finding: local_writing (run sirun_f606c5225b6843d494683be9ff16571e) already preserves this skill''s technical workflow, output contract and operating rules as its technical mode, verified by reading both files in this audit, yet the inventory still lists local_technical_writing active with needs_review true and include_in_prompt true while the gate counts 14 active learned skills. Retiring it completes the already-published merge and removes a duplicate prompt and discovery entry with no method lost.'
+  review_after: 2026-12-07T00:15:06.697063+00:00
+  reviewed_at: 2026-11-23T00:15:06.697063+00:00
+  run_id: sirun_6e37d9a957364cb5829419fbb99ce630

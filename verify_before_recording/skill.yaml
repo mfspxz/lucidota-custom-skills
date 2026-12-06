@@ -1,0 +1,21 @@
+name: verify_before_recording
+title: Verify Before Recording
+description: Verify a result with the actual tool output before ledgering, reporting, or signing it as done, so premature claims and silent tool failures never become the record.
+category: Work and knowledge
+include_in_prompt: false
+skill_improvement:
+  managed: true
+  status: active
+  evidence_handles:
+  - IRX-149
+  - CCW-038
+  - skill_inventory:verify_before_recording:507414800565bf0231bfc1baebc6a6291144dc99ca10e24167dc7c6594429f51
+  measurement:
+    proxy_metric_id: objective_success_rate
+    success_criterion: In the 30 days after install, sampled signed deliverables show a signature verification run after their last edit with verified and failed counts named, and zero signature verification failures are attributable to a post-sign edit, against two such failures in this window (IRX-149 and CCW-038).
+    window_days: 30
+  needs_review: false
+  rationale: 'Two signed deliverables in this window, IRX-149 and CCW-038, failed signature verification because files were edited after they were signed, so the signature no longer covered the current bytes. The managed skill verify_before_recording (revision 507414800565bf0231bfc1baebc6a6291144dc99ca10e24167dc7c6594429f51, published 2026-11-23) teaches verifying output before ledgering or signing, but it says nothing about edits that land after the signing step, sidecars missing on disk, or re-verifying a lane signature after later edits. This update adds exactly that missing section and preserves every existing section, descriptor field and learning history. It is a new mechanism from post-install evidence, not a re-proposal of the original premature-claim change. Consolidation was reviewed first for the 12 active learned skills by reading anti_ai_slop, find_ai_tells, frontend_design, local_writing and verify_before_recording in full: anti_ai_slop is a UI checklist and scoring rubric, find_ai_tells is a prose grep catalog, frontend_design is a plan and token system process, local_writing covers creative, persuasive and technical modes, and the provider skills carry distinct CLIs, keys and auth paths, so no merge removes duplication without burying a distinct method, and no other proposal is made. The unmanaged verification_before_completion file installed on 2026-11-24 overlaps the general verify theme but is not managed by this loop, so it is out of scope for retirement or editing here.'
+  review_after: 2026-12-24T23:12:47.886090+00:00
+  reviewed_at: 2026-11-24T23:12:47.886090+00:00
+  run_id: sirun_fb6a017d931b4fcfb93e52182d15f517

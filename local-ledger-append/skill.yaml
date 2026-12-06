@@ -1,0 +1,5 @@
+name: "local-ledger-append"
+title: "Ledger Append"
+description: "Append one verified entry to the append-only ledger with the proven timestamp and id pattern."
+category: "Work and knowledge"
+include_in_prompt: true

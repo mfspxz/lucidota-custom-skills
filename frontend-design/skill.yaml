@@ -1,0 +1,10 @@
+name: frontend_design
+title: Frontend design
+description: 'Design direction for documents and interfaces: ground every choice in the subject, avoid the five AI-design default clusters, plan before building with a compact token system, self-review against the brief. Use when designing any visual deliverable.'
+include_in_prompt: true
+availability:
+  confidential_vm: true
+  needs_speech: false
+skill_improvement:
+  managed: true
+  needs_review: true

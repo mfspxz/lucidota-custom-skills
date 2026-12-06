@@ -1,0 +1,10 @@
+name: local_mistral
+title: Local mistral
+description: Use Mistral when the user asks for Mistral or this provider's API.
+include_in_prompt: true
+availability:
+  confidential_vm: true
+  needs_speech: false
+skill_improvement:
+  managed: true
+  needs_review: true

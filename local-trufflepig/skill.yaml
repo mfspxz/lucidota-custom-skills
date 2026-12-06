@@ -1,0 +1,10 @@
+name: local_trufflepig
+title: Local trufflepig
+description: Token-budgeted, symbol-aware code search for agent lanes. Use instead of grep/rg when navigating a repository.
+include_in_prompt: true
+availability:
+  confidential_vm: true
+  needs_speech: false
+skill_improvement:
+  managed: true
+  needs_review: true

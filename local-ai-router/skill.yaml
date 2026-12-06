@@ -1,0 +1,10 @@
+name: local_ai_router
+title: Local ai router
+description: Call Zackary's ai-router worker (OpenAI-compatible free AI failover router) with the vault-stored router key.
+include_in_prompt: true
+availability:
+  confidential_vm: true
+  needs_speech: false
+skill_improvement:
+  managed: true
+  needs_review: true
