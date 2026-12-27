@@ -261,3 +261,10 @@ vs. *"One stray 'delve'; otherwise clean."*
   course exists to contest.
   Caught in adversarial review, and the shipped wording restores the hedge as
   "read as though Greek words had been fitted to Hebrew sentence patterns".)
+
+## Harvested 2026-12-24 (humanizer MIT / stop-slop MIT, adapted)
+- Protect block outranks patterns: quotes verbatim, claims/dates/numbers unchanged, cause≠correlation, conclusion strength preserved. Never add unsourced facts (humanizer fact-adding clause explicitly rejected).
+- Weak-alone tells: single hit is innocent; intervene on clustering (≥2 unrelated problems) or chatbot wrapper.
+- Keep-exceptions: every pattern has legitimate uses; name the keep case before flagging.
+- Wrong-reader / document-self-narration checks (humanizer §25-26).
+- False agency (stop-slop): inanimate subject + human verb ("the decision emerges") — flag, rewrite with human actor.
