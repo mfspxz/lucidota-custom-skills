@@ -1,6 +1,6 @@
 name: local_writing
 title: Local writing
-description: 'Write creative, persuasive, and technical prose in Zack''s voice: stories and scenes, pitches and outreach that move one reader to one action, and docs and specs that transfer working understanding.'
+description: 'Write creative, persuasive, and technical prose in Zack''s voice, including READMEs and plain-English setup instructions that a nontechnical reader can actually use.'
 category: Writing
 include_in_prompt: true
 skill_improvement:
@@ -10,12 +10,17 @@ skill_improvement:
   - 637b726a
   - e73cb93b
   - ad2d9bda
+  - conversation:source:515
+  - conversation:source:518
+  - conversation:source:537
+  - conversation:source:542
+  - conversation:source:543
   measurement:
-    proxy_metric_id: active_learned_skill_count
-    success_criterion: Active learned skill count falls from 13 to 11 after install, the three retired skills return no discovery hits, and the merged skill is discovered for creative, persuasive, and technical writing requests with no writing-task regression in the window.
+    proxy_metric_id: objective_success_rate
+    success_criterion: In the 14 days after this update, no setup, README, or onboarding text for a nontechnical reader presents terminal, environment variable, build, or curl steps as the user path, developer preview and nontechnical slice scopes are labelled as different artifacts, and any product that cannot yet run by download and double-click is reported as a missing front door rather than documented around.
     window_days: 14
   needs_review: false
-  rationale: '13 active learned skills exceed the 10-skill consolidation trigger. The three writing skills are the cleanest merge: each is a short prose workflow (creative, persuasive, technical) in the same task family, each with include_in_prompt true, and each repeating a workflow plus output-contract plus operating-rules shape. The merged skill preserves every workflow verbatim as its own section under one discovery entry, so no method is lost and discovery still matches all three request types. The other learned skills were read and kept distinct: the four provider skills each carry a different CLI, key, and auth path, anti-ai-slop is a frontend UI checklist and scoring rubric while find-ai-tells is a prose grep catalog plus a sentence-complexity script, frontend-design is a full plan-review-build design process, local-trufflepig is code search, and pdf is document tooling. Merging any of those would bury a distinct method or auth surface.'
-  review_after: 2026-12-06T03:39:57.029180+00:00
-  reviewed_at: 2026-11-22T03:39:57.029180+00:00
+  rationale: 'Updated Dec 28 after setup instructions failed twice in one exchange. A technical server setup doc was sent for a nontechnical reader, the user demanded real instructions in real English and asked to see exactly what was sent, a plain-English copy-paste version still required download settings, a build, a settings block, and curl checks, and the user corrected that the requirement is a user who does not need to be technical at all. The receiving side then flagged that a developer preview and a nontechnical double-click slice were blurring into one scope. The technical mode said to identify the reader job but never set the nontechnical standard or the artifact labelling rule, so both are now explicit. Original rationale follows. 13 active learned skills exceed the 10-skill consolidation trigger. The three writing skills are the cleanest merge: each is a short prose workflow (creative, persuasive, technical) in the same task family, each with include_in_prompt true, and each repeating a workflow plus output-contract plus operating-rules shape. The merged skill preserves every workflow verbatim as its own section under one discovery entry, so no method is lost and discovery still matches all three request types. The other learned skills were read and kept distinct: the four provider skills each carry a different CLI, key, and auth path, anti-ai-slop is a frontend UI checklist and scoring rubric while find-ai-tells is a prose grep catalog plus a sentence-complexity script, frontend-design is a full plan-review-build design process, local-trufflepig is code search, and pdf is document tooling. Merging any of those would bury a distinct method or auth surface.'
+  review_after: '2027-01-11T15:30:00-07:00'
+  reviewed_at: '2026-12-28T15:30:00-07:00'
   run_id: sirun_f606c5225b6843d494683be9ff16571e

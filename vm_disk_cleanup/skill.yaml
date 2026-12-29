@@ -1,0 +1,19 @@
+name: vm_disk_cleanup
+title: VM Disk Cleanup
+description: 'Reclaim VM disk space safely to a measured available target without deleting unique work or anything on an external service. Use when the VM drive fills, before a large build or download, or when the user orders a cleanup.'
+category: "Work and knowledge"
+include_in_prompt: true
+skill_improvement:
+  managed: true
+  status: active
+  needs_review: false
+  evidence_handles:
+  - conversation:source:324
+  - conversation:source:325
+  measurement:
+    proxy_metric_id: objective_success_rate
+    success_criterion: 'In the 14 days after install, every VM disk cleanup or disk status answer states measured available space from df against the target, removes only regenerable scratch, proven duplicates, or verified preserved material, removes nothing from any external service to free local space, and no cleanup is reported done before the measured target is met.'
+    window_days: 14
+  rationale: 'In the Dec 26 window the user ordered the VM drive cleaned again to 150 GB available of 250 GB, paused all other jobs until it was done, forbade removing anything from any external service to do it, and then had to clarify that the disk meant was the VM disk and not Google Drive. No existing skill covers safe local disk reclamation, so this skill teaches measuring available space with df, separating the local disk from external storage, classifying material by whether it is regenerable or verified preserved before deleting, and reporting the measured result once.'
+  reviewed_at: '2026-12-26T11:54:00-08:00'
+  review_after: '2027-01-09T11:54:00-08:00'

@@ -1,0 +1,20 @@
+name: resumable_probe_battery
+title: Resumable probe battery
+description: 'Run a long sequential probe battery, such as a model availability battery, so an external kill leaves checkpointed rows and only the missing items are resumed instead of a full re-run. Use for scheduled or repeated batteries whose worst case runs past a few minutes.'
+category: "Work and knowledge"
+include_in_prompt: true
+skill_improvement:
+  managed: true
+  status: active
+  needs_review: false
+  evidence_handles:
+  - cron:nim-model-battery:ef21b91f-48da-4bd3-bcd7-2837a799d9bb
+  - cron:nim-model-battery:cf39fe2c-07f3-430c-8970-64dbff1b5dcf
+  - cron:nim-model-battery:cc177a0d-2997-4a30-a1cf-5db510c5d409
+  measurement:
+    proxy_metric_id: objective_success_rate
+    success_criterion: 'In the 14 days after install, every interrupted probe battery run reports its coverage as items done over items total with the missing items named, resumes only the missing items, and no interrupted run is re-run from the first item or certified complete on a substitute single probe.'
+    window_days: 14
+  rationale: 'Three nim-model-battery cron runs in the Dec 13 to 23 window failed as not finished after the battery process was killed externally mid-run, at 2 of 12, 11 of 12, and 7 then 11 of 12 models, and one recovery re-ran the whole battery and substituted a single ping for the last model''s full probes. The script appends one checkpoint row per model but has no resume, and no existing skill covers resumable probe batteries, so this skill teaches detached execution, checkpoint reading, missing-only resume, and honest coverage reporting.'
+  reviewed_at: '2026-12-23T01:04:00-07:00'
+  review_after: '2027-01-06T01:04:00-07:00'

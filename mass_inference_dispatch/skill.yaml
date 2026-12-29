@@ -1,0 +1,25 @@
+name: mass_inference_dispatch
+title: Mass Inference Dispatch
+description: 'Plan, fire, and integrate a large batch of inference jobs so every call maps to a real unit of work and only landed, verified results count as done. Use when the user asks to maximize agents or calls, fire hundreds or thousands of model jobs, or asks what a batch of jobs actually moved.'
+category: "Work and knowledge"
+include_in_prompt: true
+skill_improvement:
+  managed: true
+  status: active
+  needs_review: false
+  evidence_handles:
+  - conversation:source:768
+  - conversation:source:806
+  - conversation:source:810
+  - conversation:source:817
+  - conversation:source:828
+  - conversation:source:837
+  - conversation:source:896
+  - conversation:source:380
+  measurement:
+    proxy_metric_id: objective_success_rate
+    success_criterion: 'In the 14 days after this update, every mass inference batch shows its full job list and map before firing when the user asks to see it, reports fired, usable, adjudicated, and integrated counts as separate denominators, contains no synthetic filler jobs presented as build work, and every reported or relayed headline count reconciles arithmetically with its split or is labelled unknown with the mismatch named.'
+    window_days: 14
+  rationale: 'Updated Dec 27 after a relayed batch headline of 1065 integrated carried a split of 519 plus 927 plus 8, which sums to 1454, and the receiving side caught the mismatch. The skill required separate denominators but never required the headline and its split to reconcile before travelling, so that check and the sharp jump labelling rule are now explicit. Original rationale follows. In the Dec 24 to 25 window a 1000 job batch was fired as synthetic domain by task class probes with tiny token caps, so most outputs truncated and almost no code moved, and the user then demanded the full job list with destinations, sequencing, expected landing, and waves before any firing, separate context windows per job, and a rule that one call equals one denominator unit completely integrated with text alone counting as zero. No existing skill covers real job mapping and integration counting for mass inference, since the probe battery skill covers availability probes and checkpoint resume only, so this skill teaches real units before volume, list and map before firing on request, pilot calibration of model and token cap, aggregate rate limiting, and honest integrated counting.'
+  reviewed_at: '2026-12-27T14:53:00-07:00'
+  review_after: '2027-01-10T14:53:00-07:00'

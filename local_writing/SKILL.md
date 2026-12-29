@@ -8,7 +8,7 @@
 
 - Use persuasive mode for a pitch, proposal, outreach email, argument, or landing copy that must move one reader to one action.
 
-- Use technical mode for docs, READMEs, specs, contracts, runbooks, or ADRs that explain how a system works or how to operate it.
+- Use technical mode for docs, READMEs, setup instructions, specs, contracts, runbooks, or ADRs that explain how a system works or how to operate it, and apply the nontechnical reader section whenever the reader is not technical.
 
 - Ask one clarifying question at most when the brief is ambiguous about form, length, or voice, then decide and write.
 
@@ -66,7 +66,7 @@
 
 - Identify the reader's job first, whether they operate, integrate, audit, or decide, and write to that job only.
 
-- Structure the doc as what it is in one paragraph, then its contract and guarantees, then how to use it with copy-pasteable commands, then failure modes and limits, then where the truth lives.
+- Structure a technical reader doc as what it is in one paragraph, then its contract and guarantees, then how to use it with copy-pasteable commands, then failure modes and limits, then where the truth lives.
 
 - State the invariant before the explanation, and put contracts before prose.
 
@@ -87,6 +87,22 @@
 - Default code samples to Rust, use Python only as glue, and use JavaScript only where the platform demands it.
 
 - Run a secret scrub before commit so no credential material lands in docs.
+
+## Write setup instructions for a nontechnical reader
+
+- Decide the reader's technical level and the exact artifact scope before you write any setup, README, or onboarding text.
+
+- Label a developer preview and a nontechnical slice as different artifacts whenever both exist, and never let one description borrow the other's scope, platform, or proof.
+
+- Test the nontechnical path cold against one standard: download, double-click or open, it runs, plain interface, and a permission or deny message a nontechnical reader can act on.
+
+- Never dress terminal, environment variable, build, or curl steps in plain English and present that as the nontechnical path, because plain words do not remove technical work.
+
+- Say plainly when the product cannot meet that standard yet, label the document a builder or developer artifact, and name the missing front door as product work instead of sending setup steps as user instructions.
+
+- Verify the claimed path from a clean extract on the claimed platform and scope, and mark every untested platform, installer, and first run as unknown.
+
+- Show the exact outbound file when the user asks what was sent or is being sent, and never substitute a summary of it.
 
 ## Check the draft before you present it
 

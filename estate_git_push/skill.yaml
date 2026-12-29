@@ -1,0 +1,26 @@
+name: estate_git_push
+title: Estate Git Push
+description: 'Push many local repositories to GitHub and keep them in sync with a parallel verified census, a tested credential route, and a plain status report. Use when the user asks to push everything, keep tooling current with GitHub, asks where a push stands, or asks what percentage is pushed.'
+category: "Work and knowledge"
+include_in_prompt: true
+skill_improvement:
+  managed: true
+  status: active
+  needs_review: false
+  evidence_handles:
+  - conversation:source:1616
+  - conversation:source:1670
+  - conversation:source:1677
+  - conversation:source:1593
+  - conversation:source:272
+  - conversation:source:273
+  - conversation:source:420
+  - conversation:source:421
+  - conversation:source:422
+  measurement:
+    proxy_metric_id: objective_success_rate
+    success_criterion: 'In the 14 days after this update, every estate-wide push or sync request runs its census, fetch, dirty checks, pushes, and verification in bounded parallel batches or through the existing parallel sync, no census is still running serially after ten minutes, and every push status answer reports a complete count over a census denominator with dirty count, no remote count, and unpushed commit count, using the last census with its age labelled while a fresh one runs.'
+    window_days: 14
+  rationale: 'Updated Dec 27 after the serial census failure repeated twice in one day. In the morning a sequential sync was still running after ten minutes and the user asked for a faster answer, and the parallel form finished all ninety repositories in ninety six seconds. That evening a push status answer reported no denominator yet after eleven minutes, the user asked why it would take so long, and the answer named serial census, dirty checks, and per repository remote verification as the cause before switching to parallel batches. The skill required a census and a pilot but never required parallelism, reuse of the parallel sync, per repository timeouts, or answering from the last census while a fresh one runs, so those are now explicit. Original rationale follows. In the Dec 23 to 24 window the user repeated an estate-wide push order several times and then asked for the verified push percentage, after status replies that echoed the order or named a single exit code without a denominator. The routes were also conflated in that window, since a connector policy denial, a git transport with no credential, and an API only vault token are three different blockers with three different fixes, and a snapshot upload does not push local commit history. No existing skill covers a multi repository push census, so this skill teaches census first, one tested route at a time, one pilot repository before the batch, and remote head verification after each push.'
+  reviewed_at: '2026-12-27T14:53:00-07:00'
+  review_after: '2027-01-10T14:53:00-07:00'
